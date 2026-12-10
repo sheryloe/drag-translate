@@ -118,6 +118,8 @@ async function devtoolsVersion() {
 async function ensureChrome() {
   if (await devtoolsVersion().catch(() => null)) return null;
   if (!fs.existsSync(CHROME)) throw new Error(`크롬을 찾지 못했습니다: ${CHROME} (CHROME 환경 변수로 경로를 줄 수 있습니다)`);
+  // 시험용 프로필에 남은 서비스 워커 저장분을 지운다 — 남아 있으면 코드를 고쳐도 옛 background.js가 돈다.
+  fs.rmSync(path.join(PROFILE, "Default", "Service Worker"), { recursive: true, force: true });
   fs.mkdirSync(PROFILE, { recursive: true });
   const child = spawn(
     CHROME,
@@ -360,8 +362,11 @@ async function main() {
     // 설정 — 내 PC 엔진, 드래그 즉시, 넉넉한 시간. 구글은 쓰지 않는다(시험 글을 밖으로 보내지 않게).
     await cdp.evaluate(
       sw,
-      `self.DT.config.save({ enabled: true, engine: "local", trigger: "instant", localMode: "ollama", localServer: "${OLLAMA}", localModel: ${JSON.stringify(MODEL)}, localTimeout: 300, targetLang: "ko", pdfAutoOpen: true, ignoreEditable: true, glossary: "" }).then(() => true)`,
+      `self.DT.config.save({ enabled: true, engine: "local", trigger: "instant", localMode: "ollama", localServer: "${OLLAMA}", localModel: ${JSON.stringify(MODEL)}, localTimeout: 300, targetLang: "ko", pdfAutoOpen: true, ignoreEditable: true, glossary: "", builtinGlossary: true }).then(() => true)`,
     );
+    // 크롬에 올라간 확장이 지금 코드인지 — 판 번호와, 시험 문장에 넣을 기본 용어 줄
+    const loaded = await cdp.evaluate(sw, `JSON.stringify({ version: chrome.runtime.getManifest().version, lines: self.DT.builtinGlossary ? self.DT.text.translationGlossary("", self.DT.builtinGlossary, ${JSON.stringify(SHORT)}, "ko") : null })`);
+    record("기본 업무 용어집이 올라감", loaded.includes("계측제어"), loaded);
     const rules = await cdp.evaluate(sw, `chrome.declarativeNetRequest.getDynamicRules().then((list) => list.map((rule) => rule.id))`);
     record("Ollama 출처 바꾸기 규칙 걸림", rules.includes(2), `걸린 규칙 ${JSON.stringify(rules)}`);
 
@@ -371,7 +376,9 @@ async function main() {
     await waitForContentScript(cdp, page.sessionId);
     const short = await cdp.evaluate(page.sessionId, textEnds("#short"));
     await drag(cdp, page.sessionId, short.from, short.to);
-    judgeTranslation("웹 페이지 드래그 → 내 PC 번역(첫 번역, 모델 불러오기 포함)", await waitForResult(cdp, page.sessionId));
+    judgeTranslation("웹 페이지 드래그 → 내 PC 번역(첫 번역, 모델 불러오기 포함)", await waitForResult(cdp, page.sessionId), (card) =>
+      /냉각재/.test(card.text) ? [] : ["기본 업무 용어집이 적용되지 않았습니다(reactor coolant가 「냉각재」가 아님)"],
+    );
 
     // 2. 같은 문장 다시 — 서비스 워커 기억(캐시)에서 바로 나와야 한다
     await dismiss(cdp, page.sessionId);

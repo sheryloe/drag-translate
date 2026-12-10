@@ -73,6 +73,23 @@ test("용어집 — 글에 나오는 용어만, 반대 방향 번역이면 뒤�
   assert.equal(tools.glossaryLinesFor(entries, "계측제어 형상관리 압력 전송기", 2).length, 2, "개수 제한");
 });
 
+test("용어집 — 영문 용어는 낱말 단위로만, 복수형과 한글 띄어쓰기 차이는 같은 용어", () => {
+  const entries = tools.parseGlossary("시험 = test\n형상 항목 = configuration item");
+  assert.deepEqual(tools.glossaryLinesFor(entries, "the latest contest"), []);
+  assert.deepEqual(tools.glossaryLinesFor(entries, "Run all Tests."), ["test = 시험"]);
+  assert.deepEqual(tools.glossaryLinesFor(entries, "형상항목이 바뀌면"), ["형상 항목 = configuration item"]);
+  assert.deepEqual(tools.glossaryLinesFor(entries, "다시 험한 길"), []);
+});
+
+test("기본 용어집 — 번역 방향의 줄만, 내 용어집이 먼저, 한영 밖의 언어에는 안 넣는다", () => {
+  const builtin = require("../src/shared/builtin-glossary.js");
+  const text = "Check the trip setpoint.";
+  assert.deepEqual(tools.translationGlossary("", builtin, text, "ko"), ["trip setpoint = 트립 설정값"]);
+  assert.deepEqual(tools.translationGlossary("트립 설정값 = trip set point", builtin, "트립 설정값을 본다", "en"), ["트립 설정값 = trip set point"]);
+  assert.deepEqual(tools.translationGlossary("", builtin, text, "ja"), []);
+  assert.deepEqual(tools.translationGlossary("", "", text, "ko"), []);
+});
+
 test("용어집을 번역 지시문에 넣는다 — 일반 모델과 번역 전용 모델 모두", () => {
   const lines = tools.glossaryLinesFor(tools.parseGlossary("계측제어 = I&C"), "계측제어 설비");
   const system = local.translateMessages("계측제어 설비", "en", lines, "qwen2.5:7b")[0].content;

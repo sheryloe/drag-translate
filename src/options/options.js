@@ -18,6 +18,7 @@
     $("ignoreEditable").checked = settings.ignoreEditable;
     $("pdfAutoOpen").checked = settings.pdfAutoOpen;
     $("joinLines").checked = settings.joinLines;
+    $("builtinGlossary").checked = settings.builtinGlossary;
     $("copyFormat").value = settings.copyFormat;
     $("targetLang").value = settings.targetLang;
     $("minLength").value = String(settings.minLength);
@@ -52,9 +53,11 @@
   $("welcome").hidden = new URLSearchParams(location.search).get("welcome") !== "1" && !(await isFirstOpen());
 
   $("copyFormat").addEventListener("change", (event) => save({ copyFormat: event.target.value }));
-  for (const id of ["enabled", "ignoreEditable", "pdfAutoOpen", "joinLines"]) {
+  for (const id of ["enabled", "ignoreEditable", "pdfAutoOpen", "joinLines", "builtinGlossary"]) {
     $(id).addEventListener("change", (event) => save({ [id]: event.target.checked }));
   }
+  $("builtinSummary").textContent = `기본 업무 용어 ${DT.text.parseGlossary(DT.builtinGlossary).length}개 보기`;
+  $("builtinTerms").textContent = DT.builtinGlossary.trim();
   $("targetLang").addEventListener("change", (event) => save({ targetLang: event.target.value }));
   $("minLength").addEventListener("change", (event) => save({ minLength: Number(event.target.value) }));
   /* ── 내 PC 번역 ── */

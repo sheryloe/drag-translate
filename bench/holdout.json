@@ -1,0 +1,369 @@
+{
+  "about": "번역 품질 시험용 새 표본 30문장(영→한 15, 한→영 15). 원자력 계측제어·소프트웨어 개발/시험·품질보증·형상관리의 지어낸 문장과 정규식 채점 기준(대소문자 무시).",
+  "samples": [
+    {
+      "id": "h-en-01",
+      "target": "ko",
+      "topic": "계측제어",
+      "text": "The reactor trip signal shall be generated when at least two of the four channels exceed the high-pressure setpoint.",
+      "must": [
+        "트립|(원자로|리액터).{0,12}정지|정지\\s*신호",
+        "(적어도|최소).{0,25}(2|두|둘)|(2|두|둘)\\s*(개)?\\s*(의\\s*)?(채널)?\\s*(개\\s*)?이상|2\\s*/\\s*4",
+        "설정\\s*(치|값|점)|세트\\s*포인트|셋\\s*포인트|set[\\s-]*point"
+      ],
+      "not": ["여행", "출장"]
+    },
+    {
+      "id": "h-en-02",
+      "target": "ko",
+      "topic": "계측제어",
+      "text": "Do not remove the bypass until the calibration is complete.",
+      "must": [
+        "바이\\s*패스|우회|bypass",
+        "(완료|끝|마칠|마치|마무리|종료).{0,15}(까지|전|않|(후|뒤|다음)에(만|야))",
+        "지\\s*(마|말|않)|안\\s*(됨|된|됩|돼|되|될)|금지|(후|뒤|다음)에(만|야)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-03",
+      "target": "ko",
+      "topic": "계측제어",
+      "text": "The sensor drift exceeded 0.5% of span over the last 18 months.",
+      "must": [
+        "드리프트|표류|편류|편차|변동|drift",
+        "(스팬|스판|span|범위).{0,12}0\\.5\\s*(%|퍼센트|프로)|0\\.5\\s*(%|퍼센트|프로).{0,8}(스팬|스판|span|범위)",
+        "18\\s*(개월|달)|1\\s*년\\s*6\\s*개월|1\\.5\\s*년"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-04",
+      "target": "ko",
+      "topic": "계측제어",
+      "text": "If the watchdog timer is not refreshed within 200 ms, the processor module shall go to a safe state and de-energize all of its outputs.",
+      "must": [
+        "200\\s*(ms|msec|밀리\\s*초|㎳|밀리\\s*세컨)",
+        "안전\\s*(한\\s*)?(상태|모드)|안전\\s*측",
+        "(비|무|소)\\s*여자|여자\\s*(를\\s*)?(해제|차단)|(전원|전력|통전|전압|전류|에너지|여자).{0,12}(차단|끊|제거|해제|꺼|끄|중단|off|오프)|출력.{0,12}(차단|꺼|끄|해제|비활성|off|오프)|디\\s*에너자이즈|de-?energi[sz]"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-05",
+      "target": "ko",
+      "topic": "계측제어",
+      "text": "Channel B is inoperable; place it in the tripped condition within 1 hour.",
+      "must": [
+        "(운전|작동|동작|운용|가동|사용)\\s*(이\\s*)?(불능|불가|할\\s*수\\s*없|될\\s*수\\s*없|되지\\s*않|하지\\s*않)|비\\s*(가동|작동|운전)|고장|inoperable",
+        "트립|trip",
+        "(1|한)\\s*시간\\s*(이내|안|내)|60\\s*분\\s*(이내|안|내)"
+      ],
+      "not": ["여행"]
+    },
+    {
+      "id": "h-en-06",
+      "target": "ko",
+      "topic": "소프트웨어 개발·시험",
+      "text": "This build must not be released unless all regression tests pass.",
+      "must": [
+        "회귀\\s*(시험|테스트|검사|검증)|리그레션",
+        "(통과|패스|합격|성공).{0,15}(않|못|전에|전까지|해야|되어야|돼야|(경우|때|후|뒤)(에)?(만|야))",
+        "릴리스|릴리즈|배포|출시|release"
+      ],
+      "not": ["회귀\\s*분석", "석방"]
+    },
+    {
+      "id": "h-en-07",
+      "target": "ko",
+      "topic": "소프트웨어 개발·시험",
+      "text": "The null pointer dereference occurs only when the buffer is freed before the callback returns, which is why unit testing never caught it.",
+      "must": [
+        "(널|null)\\s*(값\\s*)?(포인터|pointer)",
+        "(콜백|callback).{0,25}(반환|리턴|return|복귀|돌아오|종료|끝나|완료).{0,8}(전|앞)",
+        "(단위|유닛|unit)\\s*(시험|테스트|테스팅|test).{0,30}(않|못|놓|없|안\\s*(잡|걸|발견|검출|드러))"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-08",
+      "target": "ko",
+      "topic": "소프트웨어 개발·시험",
+      "text": "Branch coverage reached 87%, still short of the required 100%.",
+      "must": [
+        "(분기|브랜치|branch)\\s*(문\\s*)?(커버리지|coverage|적용\\s*범위|검증률|충족률|포함률|포괄)",
+        "87\\s*(%|퍼센트|프로)",
+        "못\\s*(미|채|했|한|합|해|하|함)|미달|부족|모자|미치지|않(았|는|아|다|습|음)|아래|밑돌|밑도"
+      ],
+      "not": ["(지점|지사)\\s*(커버리지|범위)", "나뭇가지"]
+    },
+    {
+      "id": "h-en-09",
+      "target": "ko",
+      "topic": "품질보증",
+      "text": "The nonconformance cannot be closed without QA verification.",
+      "must": [
+        "부적합|비적합|불일치|NCR",
+        "(QA|품질\\s*(보증|보장|관리|부서|팀|담당)).{0,20}(검증|확인|검토)",
+        "없이.{0,40}(없|안\\s*(됨|된|됩|돼|되|될)|불가|못|마)|않(으면|고|는\\s*한|은\\s*상태)|받아야|거쳐야|있어야|되어야|돼야|해야만|전에는|전까지|(후|뒤)에(만|야)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-10",
+      "target": "ko",
+      "topic": "품질보증",
+      "text": "The audit found that several test records had been signed before the tests were actually performed, in violation of the approved procedure.",
+      "must": [
+        "감사|오딧|audit|심사",
+        "(수행|실시|진행|실행|이루어지|하|치르)(되|하|어지)?기(도)?\\s*(전|이전)|(시험|테스트)\\s*(의\\s*)?(수행|실시|실행|진행)?\\s*(전|이전)",
+        "위반|위배|어긋|준수하지|준수되지|따르지|벗어"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-11",
+      "target": "ko",
+      "topic": "형상관리",
+      "text": "Revision C supersedes Revision B; do not use B for new work.",
+      "must": [
+        "C.{0,15}B\\s*(판|개정판|개정본|버전|안)?\\s*(를|을)\\s*(대체|대신|갈음|교체)|B.{0,20}C.{0,12}(대체|갈음|교체)(되|됐|됨|됩|된|돼)|B\\s*(판|개정판|개정본|버전|안)?\\s*(를|을)\\s*(대체|대신|갈음|교체)(하는|한).{0,12}C",
+        "지\\s*(마|말|않)|안\\s*(됨|된|됩|돼|되|될)|금지|불가"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-12",
+      "target": "ko",
+      "topic": "형상관리",
+      "text": "Any change to a baselined requirement must be approved by the change control board before the source code is modified.",
+      "must": [
+        "기준\\s*선|베이스\\s*라인|baseline",
+        "(변경|형상)\\s*(통제|관리|제어|심의|심사|조정)\\s*(위원회|이사회|보드)|CCB",
+        "(수정|변경|고치|바꾸|손대)(하|되)?기\\s*(전|이전)|(수정|변경)\\s*(전|이전)|승인.{0,20}(후|뒤|다음|받아야|받고|받은|얻어야)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-13",
+      "target": "ko",
+      "topic": "소프트웨어 개발·시험",
+      "text": "The race condition was reproduced in 3 of 500 runs.",
+      "must": [
+        "경쟁\\s*(상태|조건)|경합|레이스\\s*컨디션|race\\s*condition",
+        "500.{0,15}(중|가운데|에서).{0,15}(3|세\\s*(번|차례))"
+      ],
+      "not": ["인종"]
+    },
+    {
+      "id": "h-en-14",
+      "target": "ko",
+      "topic": "품질보증",
+      "text": "Test equipment with an expired calibration shall be tagged and segregated until it has been recalibrated and accepted by QA.",
+      "must": [
+        "(교정|보정|캘리브레이션).{0,15}(만료|지난|지났|지나|경과|초과|끝난|끝났|도래|유효하지)|(만료|경과).{0,8}(교정|보정)",
+        "태그|태깅|꼬리표|표찰|라벨|표지|딱지|스티커|표시|식별",
+        "격리|분리|구분|따로"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-en-15",
+      "target": "ko",
+      "topic": "계측제어",
+      "text": "Safety-related signals may be sent to non-safety systems only through an isolation device, and no data shall flow in the reverse direction.",
+      "must": [
+        "(격리|절연|아이솔레이션|분리)\\s*(장치|기기|소자|디바이스|기|설비|수단)|아이솔레이터|isolator",
+        "비\\s*-?\\s*안전|안전\\s*비\\s*관련|안전(과|에|와)?\\s*(관련(이|되지)?\\s*(없|않)|무관)|non-?safety",
+        "(역\\s*방향|반대\\s*방향|역으로|반대로|역\\s*흐름|거꾸로).{0,50}(않|안\\s*(됨|된|됩|돼|되|될)|금지|없|못|불가|차단|말)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-01",
+      "target": "en",
+      "topic": "계측제어",
+      "text": "원자로 보호계통의 설정치는 승인 없이 변경할 수 없습니다.",
+      "must": [
+        "reactor\\s*protect(ion|ive)\\s*system|\\bRPS\\b",
+        "set[\\s-]*points?|(trip|protection|system)\\s*settings?|set\\s*values?|setting\\s*values?|settings?\\s*(of|for|in)\\b",
+        "without\\s+(\\w+\\s+){0,2}(approval|authori[sz]ation|permission|being\\s+approved)|(only|unless).{0,60}(approv|authori[sz])|(approv|authori[sz]).{0,60}(required|needed|necessary|before)|requires?\\s+(\\w+\\s+){0,2}(approval|authori[sz]ation)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-02",
+      "target": "en",
+      "topic": "계측제어",
+      "text": "정기시험 중에는 시험 대상 채널을 먼저 우회 상태로 전환한 다음 모의 신호를 주입해야 하며, 어떤 경우에도 두 개 이상의 채널을 동시에 우회해서는 안 됩니다.",
+      "must": [
+        "by-?\\s*pass",
+        "by-?\\s*pass[^.;]{0,120}\\b(then|before|followed\\s+by|after\\s+which|prior\\s+to)\\b|\\b(after|once)\\b[^.;]{0,80}by-?\\s*pass|\\bfirst\\b[^.;]{0,80}by-?\\s*pass|by-?\\s*pass[^.;]{0,60}\\bfirst\\b|(before|prior\\s+to)\\s+(inject|apply|feed)\\w*[^.;]{0,120}by-?\\s*pass",
+        "(no|not)\\s+more\\s+than\\s+(one|1|a\\s+single)|(two|2)\\s+or\\s+more|more\\s+than\\s+(one|1|a\\s+single)|(only|just)\\s+(one|1|a\\s+single)\\s+channel|(one|a\\s+single)\\s+channel\\s+(\\w+\\s+){0,3}at\\s+a\\s+time|multiple\\s+channels|(two|2)\\s+channels"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-03",
+      "target": "en",
+      "topic": "계측제어",
+      "text": "펌프는 압력이 2.5 MPa 미만이면 자동으로 정지합니다.",
+      "must": [
+        "2\\.5[\\s-]*(MPa|mega-?\\s*pascals?)",
+        "below|less\\s+than|under|lower\\s+than|<",
+        "automatic|auto[\\s-]*(stop|trip|shut)"
+      ],
+      "not": [
+        "\\bor\\s+(less|below|lower|under)\\b",
+        "less\\s+than\\s+or\\s+equal",
+        "\\b(above|exceeds?|greater\\s+than|higher\\s+than)\\b"
+      ]
+    },
+    {
+      "id": "h-ko-04",
+      "target": "en",
+      "topic": "계측제어",
+      "text": "아날로그 입력 모듈은 4~20 mA 범위를 벗어난 신호가 500 ms 이상 지속되면 해당 채널을 고장으로 판정해야 하며, 고장으로 판정된 값은 제어 연산에 사용해서는 안 된다.",
+      "must": [
+        "4\\s*(mA\\s*)?(-|–|—|~|〜|to|and)\\s*20[\\s-]*(mA|milli-?\\s*amp)",
+        "500[\\s-]*(ms\\b|msec|milli-?\\s*sec)",
+        "(not|never|n[’']t)\\s+(be\\s+)?(use|utili[sz]|includ|appl|employ)|exclude"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-05",
+      "target": "en",
+      "topic": "소프트웨어 개발·시험",
+      "text": "단위시험은 통과했지만 통합시험에서 실패했습니다.",
+      "must": [
+        "(pass|succe)\\w*[^.;]{0,25}unit|unit[\\s-]*(level\\s+)?test\\w*[^.;]{0,30}(pass|succe)",
+        "fail\\w*[^.;]{0,35}integrat|integrat(ion|ed)[\\s-]*(level\\s+)?test\\w*[^.;]{0,30}fail"
+      ],
+      "not": [
+        "fail\\w*\\s+(the\\s+|in\\s+|during\\s+)?unit",
+        "pass\\w*\\s+(the\\s+)?integration"
+      ]
+    },
+    {
+      "id": "h-ko-06",
+      "target": "en",
+      "topic": "소프트웨어 개발·시험",
+      "text": "메모리 누수가 수정되기 전까지는 72시간 연속 운전 시험을 시작하지 마십시오.",
+      "must": [
+        "memory[\\s-]*leak|leak\\w*\\s+(of\\s+)?memory",
+        "72[\\s-]*(hours?|hrs?\\b|h\\b)",
+        "(not\\b|n[’']t\\b|never).{0,120}(until|before|unless)|(until|before|unless).{0,120}(not\\b|n[’']t\\b|never)|only\\s+(after|once|when)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-07",
+      "target": "en",
+      "topic": "소프트웨어 개발·시험",
+      "text": "이 결함은 통신이 3초 이상 끊겼다가 다시 연결될 때에만 발생하며, 장비를 재부팅하면 증상이 사라지기 때문에 현장에서는 아직 한 번도 보고된 적이 없습니다.",
+      "must": [
+        "(3|three)[\\s-]*(seconds?|secs?\\b|s\\b)",
+        "re-?\\s*connect|re-?\\s*establish|restor|(comes?|came)\\s+back|resum|recover",
+        "never|not\\s+(\\w+\\s+){0,3}report|\\bno\\s+(\\w+\\s+){0,4}report|(has|have)\\s+(not|never)|(has|have)n[’']t|yet\\s+to\\s+be|not\\s+once"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-08",
+      "target": "en",
+      "topic": "품질보증",
+      "text": "부적합 사항은 근본 원인을 확인한 뒤에 종결해야 합니다.",
+      "must": [
+        "non[\\s-]*conform|\\bNCRs?\\b",
+        "root[\\s-]*cause",
+        "(clos|resolv)\\w*.{0,100}\\b(after|once|only|until)\\b|\\b(after|once|only)\\b.{0,100}(clos|resolv)|before.{0,60}(clos|resolv)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-09",
+      "target": "en",
+      "topic": "품질보증",
+      "text": "감사팀은 검토자와 작성자가 동일한 문서 12건을 확인했으며, 이는 독립 검토 요건 위반이므로 해당 부서는 다음 달 말까지 시정조치 계획을 제출해야 합니다.",
+      "must": [
+        "independen(t|ce)[\\s-]+(\\w+[\\s-]+){0,2}(review|verification)|(review|verification)\\s+independence|independently\\s+(be\\s+)?(reviewed|verified)",
+        "corrective[\\s-]*actions?[\\s-]*plan|plan\\s+(for|of)\\s+corrective\\s+action|\\bCAP\\b",
+        "end\\s+of\\s+(the\\s+)?(next|following)\\s+month|(next|following)\\s+month([’']s)?[\\s-]*end"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-10",
+      "target": "en",
+      "topic": "품질보증",
+      "text": "검토 의견이 모두 반영되지 않으면 승인할 수 없습니다.",
+      "must": [
+        "comment|feedback|findings|remarks|opinions",
+        "\\ball\\b|\\bevery|\\beach\\b|fully|in\\s+full|entire",
+        "(cannot|can\\s+not|can[’']t|will\\s+not|won[’']t)\\s+(\\w+\\s+){0,2}(approv|grant|given|give|sign)|approval\\s+(\\w+\\s+){0,2}(cannot|can[’']t|will\\s+not|won[’']t|is\\s+not|not\\s+be)|(only|until|unless|before).{0,120}approv|approv\\w*.{0,120}(only|until|unless|before|\\bif\\b)|no\\s+approval|not\\s+be\\s+(approved|granted)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-11",
+      "target": "en",
+      "topic": "형상관리",
+      "text": "긴급 수정 사항은 반드시 주 브랜치에도 병합해야 합니다.",
+      "must": [
+        "hot[\\s-]*fix|(urgent|emergency|critical)\\s+(\\w+\\s+)?(fix|change|modification|patch|correction|update|revision|repair)",
+        "merg",
+        "\\b(main|master|trunk|mainline|primary)\\b"
+      ],
+      "not": ["week(ly)?\\s+branch", "state\\s+branch"]
+    },
+    {
+      "id": "h-ko-12",
+      "target": "en",
+      "topic": "형상관리",
+      "text": "형상 기준선이 설정된 이후에 소스코드를 수정하려면 변경요청서를 제출하여 형상통제위원회의 승인을 받아야 하며, 승인 전에 작성한 코드는 기준선에 반영할 수 없습니다.",
+      "must": [
+        "base[\\s-]*lin",
+        "(configuration|change)[\\s-]*((control|management|review|approval)[\\s-]*)?(board|committee)|\\bCCB\\b",
+        "(cannot|can\\s+not|can[’']t|must\\s+not|shall\\s+not|may\\s+not|should\\s+not|will\\s+not|won[’']t|not\\s+be|not\\s+(allowed|permitted|eligible)|no\\s+code).{0,100}(base[\\s-]*lin|incorporat|includ|merg|reflect|add|appl|integrat)|(base[\\s-]*lin|code).{0,100}(cannot|can\\s+not|can[’']t|must\\s+not|shall\\s+not|may\\s+not|should\\s+not|will\\s+not|won[’']t|not\\s+be)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-13",
+      "target": "en",
+      "topic": "형상관리",
+      "text": "이번 릴리스에는 펌웨어 2.4.1과 설정 파일 개정 7을 반드시 함께 적용해야 하며, 둘 중 하나만 갱신하면 부팅 시 체크섬 불일치로 장비가 기동하지 않습니다.",
+      "must": [
+        "check[\\s-]*sum[\\s-]*(\\w+\\s+)?(mis-?\\s*match|error|discrepanc|failure|inconsisten)|mis-?\\s*match\\w*\\s+((in|of|between)\\s+)?(the\\s+)?check[\\s-]*sum|check[\\s-]*sums?\\s+(\\w+\\s+){0,3}(not\\s+match|mis-?\\s*match)|check[\\s-]*sums?\\s+(do(es)?n[’']t|won[’']t|fails?\\s+to)\\s+match",
+        "(only|just)\\s+(one|either)|\\b(one|either)\\s+(\\w+\\s+){0,4}(only|alone|without)|updat\\w*\\s+(only|just)",
+        "(not\\b|n[’']t\\b|fails?\\s+to|failing\\s+to|unable\\s+to|prevent).{0,40}(boot|start|power|come\\s+up|operat|run|launch)"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-14",
+      "target": "en",
+      "topic": "품질보증",
+      "text": "교정 결과가 허용 오차를 벗어난 경우, 해당 계측기로 마지막 정상 교정 이후에 측정한 모든 데이터의 유효성을 평가하고 그 결과를 7일 이내에 보고해야 한다.",
+      "must": [
+        "out[\\s-]*of[\\s-]*(\\w+[\\s-]+){0,2}toleranc|(outside|exceed\\w*|beyond|not\\s+within)\\s+(\\w+\\s+){0,3}(toleranc|(allowable|permissible|acceptable)\\s+(error|limit|range|deviation))|toleranc\\w*\\s+(\\w+\\s+){0,2}exceeded|out\\s+of\\s+(the\\s+)?(allowable|permissible|acceptable)",
+        "(since|after|following)\\s+(\\w+([’']s)?[\\s-]+){0,6}calibrat",
+        "(7|seven)[\\s-]*((calendar|business|working)\\s+)?days?|(one|a)\\s+week"
+      ],
+      "not": []
+    },
+    {
+      "id": "h-ko-15",
+      "target": "en",
+      "topic": "계측제어",
+      "text": "비상 디젤발전기는 외부 전원이 상실된 후 10초 이내에 정격 전압에 도달해야 하며, 정격 전압에 도달하기 전에는 어떤 안전 부하도 투입해서는 안 된다.",
+      "must": [
+        "(10|ten)[\\s-]*(seconds?|secs?\\b|s\\b)",
+        "(rated|nominal)\\s+voltage",
+        "\\b(no|not|never|only|cannot)\\b.{0,150}load|load\\w*.{0,150}(\\bnot\\b|\\bnever\\b|\\bonly\\b|\\bcannot\\b|n[’']t\\b)"
+      ],
+      "not": []
+    }
+  ]
+}

@@ -4,6 +4,8 @@
  *   --cpu    Ollama 요청에 num_gpu: 0을 넣어 그래픽카드 없이 CPU로만 돌린다(그래픽카드 없는 PC 어림).
  *   --only   bench/samples.json 중 이 id만 돈다(쉼표로 구분).
  *   --glossary 용어집 파일(예: bench/glossary-ic.txt)을 확장과 같은 방법으로 넣는다.
+ *   --builtin  확장에 든 기본 업무 용어집을 넣는다.
+ *   --samples  다른 표본 파일(예: bench/holdout.json). 표본에 must·not 정규식이 있으면 자동으로 채점한다.
  *   --vision 그림 읽기 모델을 함께 잰다(docs/screenshot-pdf.jpg).
  *   --out    결과 파일 이름(기본: bench-날짜시각). 결과는 .scratch/에 .md(표)와 .json으로 남긴다.
  * 모델마다 돌고 있는 모델을 모두 내려 둔 뒤(keep_alive 0) 첫 번역(모델 불러오기 포함)과 이어지는 번역의 시간을 따로 잰다.
@@ -34,6 +36,10 @@ const flag = (name) => {
 const cpuAt = args.indexOf("--cpu");
 const cpuOnly = cpuAt >= 0;
 if (cpuOnly) args.splice(cpuAt, 1);
+const builtinAt = args.indexOf("--builtin");
+const useBuiltin = builtinAt >= 0;
+if (useBuiltin) args.splice(builtinAt, 1);
+const samplesFile = flag("--samples") || "bench/samples.json";
 const only = flag("--only");
 const visionModel = flag("--vision");
 const glossaryFile = flag("--glossary");
@@ -42,11 +48,19 @@ const outName = flag("--out") || `bench-${stamp}`;
 const models = args.flatMap((arg) => arg.split(",")).map((name) => name.trim()).filter(Boolean);
 if (!models.length) models.push("translategemma:4b");
 
-const { samples: allSamples } = JSON.parse(readFileSync(join(root, "bench/samples.json"), "utf8"));
+const { samples: allSamples } = JSON.parse(readFileSync(join(root, samplesFile), "utf8"));
 const wanted = only ? new Set(only.split(",").map((id) => id.trim())) : null;
 const samples = wanted ? allSamples.filter((sample) => wanted.has(sample.id)) : allSamples;
 /** 용어집 — 확장과 같이 글에 나오는 용어만 지시문에 넣는다(text-tools.js). */
-const glossary = glossaryFile ? textTools.parseGlossary(readFileSync(join(root, glossaryFile), "utf8")) : [];
+const userGlossary = glossaryFile ? readFileSync(join(root, glossaryFile), "utf8") : "";
+const builtinGlossary = useBuiltin ? require(join(root, "src/shared/builtin-glossary.js")) : "";
+
+/** 채점 — 어긴 기준을 돌려준다. must는 모두 나와야 하고 not은 하나도 나오면 안 된다. */
+const failures = (sample, output) => [
+  ...(sample.must || []).filter((pattern) => !new RegExp(pattern, "i").test(output)).map((pattern) => `없음: ${pattern}`),
+  ...(sample.not || []).filter((pattern) => new RegExp(pattern, "i").test(output)).map((pattern) => `있으면 안 됨: ${pattern}`),
+];
+const graded = samples.filter((sample) => sample.must || sample.not);
 
 /* ── 도움 함수 ── */
 const seconds = (start) => (Date.now() - start) / 1000;
@@ -81,7 +95,7 @@ for (const origin of ["chrome-extension://abcdefghijklmnop", local.LOCAL_ORIGIN]
   const response = await fetch(`${SERVER}/api/tags`, { headers: { Origin: origin } }).catch(() => null);
   console.log(`[출처 확인] Origin: ${origin} → ${response ? response.status : "연결 실패"}`);
 }
-console.log(`표본 ${samples.length}개 · 모델 ${models.join(", ")}${cpuOnly ? " · CPU만(num_gpu 0)" : ""}${glossaryFile ? ` · 용어집 ${glossaryFile}(${glossary.length}개)` : ""}`);
+console.log(`표본 ${samples.length}개(${samplesFile}) · 모델 ${models.join(", ")}${cpuOnly ? " · CPU만(num_gpu 0)" : ""}${glossaryFile ? ` · 용어집 ${glossaryFile}` : ""}${useBuiltin ? " · 기본 용어집" : ""}`);
 
 /* ── 모델마다 표본을 차례로 번역 ── */
 const report = { date: new Date().toISOString(), cpuOnly, glossary: glossaryFile || null, shortLimit: SHORT, models: [] };
@@ -95,14 +109,15 @@ for (const model of models) {
     let output;
     let error;
     try {
-      const lines = glossary.length ? textTools.glossaryLinesFor(glossary, sample.text) : undefined;
+      const lines = textTools.translationGlossary(userGlossary, builtinGlossary, sample.text, sample.target);
       output = (await local.translateLocal(sample.text, sample.target, opts, doFetch, lines)).text;
     } catch (caught) {
       error = caught.message;
     }
     const took = seconds(start);
-    rows.push({ id: sample.id, target: sample.target, chars: [...sample.text].length, seconds: round(took), first: index === 0, output, error });
-    console.log(`[${model}] ${sample.id} ${took.toFixed(1)}초${index === 0 ? " (첫 번역, 불러오기 포함)" : ""}\n  ${sample.text}\n  → ${error ? `오류: ${error}` : output}`);
+    const failed = failures(sample, output || "");
+    rows.push({ id: sample.id, target: sample.target, chars: [...sample.text].length, seconds: round(took), first: index === 0, output, error, failed });
+    console.log(`[${model}] ${sample.id} ${took.toFixed(1)}초${index === 0 ? " (첫 번역, 불러오기 포함)" : ""}\n  ${sample.text}\n  → ${error ? `오류: ${error}` : output}${failed.length ? `\n  ✗ ${failed.join(" / ")}` : ""}`);
   }
   const rest = rows.filter((row) => !row.first && !row.error);
   const short = rest.filter((row) => row.chars <= SHORT);
@@ -116,6 +131,12 @@ for (const model of models) {
     errors: rows.filter((row) => row.error).length,
   };
   console.log(`[${model}] 첫 번역 ${summary.first}초 · 이어지는 문장 평균 ${summary.restAverage}초 · 짧은 문장 평균 ${summary.shortAverage}초(최대 ${summary.shortMax}초) · 긴 문장 평균 ${summary.longAverage}초 · 오류 ${summary.errors}`);
+  if (graded.length) {
+    const checks = graded.reduce((sum, sample) => sum + (sample.must || []).length + (sample.not || []).length, 0);
+    const missed = rows.reduce((sum, row) => sum + row.failed.length, 0);
+    summary.passed = rows.filter((row, index) => graded.includes(samples[index]) && !row.failed.length).length;
+    console.log(`[${model}] 채점: 문장 ${summary.passed}/${graded.length} 통과 · 기준 ${checks - missed}/${checks} 통과`);
+  }
   report.models.push({ summary, rows });
 }
 

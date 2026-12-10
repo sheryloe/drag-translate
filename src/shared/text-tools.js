@@ -216,17 +216,42 @@
     return entries;
   }
 
+  const HANGUL = /[가-힣]/;
+  const squeeze = (value) => value.replace(/\s+/g, "").toLowerCase();
+
+  /** 글에 이 용어가 나오는가.
+   *  - 영문 용어는 낱말 단위로만 본다(latest 안의 test는 아니다). 복수형 -s·-es는 같은 용어다.
+   *  - 한글 용어는 조사가 붙으므로 부분 일치로 본다. 네 글자 이상이면 띄어쓰기가 달라도 같은 용어다(형상 항목·형상항목). */
+  function hasTerm(text, term) {
+    if (HANGUL.test(term)) return squeeze(term).length >= 4 ? squeeze(text).includes(squeeze(term)) : text.includes(term);
+    const pattern = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    return new RegExp(`(?<![A-Za-z0-9])${pattern}(?:e?s)?(?![A-Za-z0-9])`, "i").test(text);
+  }
+
   /** 이 글에 나오는 용어만 지시문에 넣는다(짧은 지시문이 작은 모델에 낫다).
    *  원어가 나오면 「원어 = 번역어」, 번역어 쪽이 나오면(반대 방향 번역) 「번역어 = 원어」로 넣는다. */
   function glossaryLinesFor(entries, text, limit = 40) {
-    const haystack = String(text ?? "").toLowerCase();
+    const value = String(text ?? "");
     const lines = [];
     for (const { source, target } of entries || []) {
       if (lines.length >= limit) break;
-      if (haystack.includes(source.toLowerCase())) lines.push(`${source} = ${target}`);
-      else if (haystack.includes(target.toLowerCase())) lines.push(`${target} = ${source}`);
+      if (hasTerm(value, source)) lines.push(`${source} = ${target}`);
+      else if (hasTerm(value, target)) lines.push(`${target} = ${source}`);
     }
     return lines;
+  }
+
+  /** 번역 한 번에 넣을 용어 줄 — 내 용어집이 먼저, 남는 자리에 기본 용어집.
+   *  기본 용어집은 한↔영 번역에만, 번역하는 방향의 줄만 넣는다. 내 용어집에 있는 말은 기본 것을 쓰지 않는다. */
+  function translationGlossary(userRaw, builtinRaw, text, targetLang, limit = 40) {
+    const mine = glossaryLinesFor(parseGlossary(userRaw), text, limit);
+    if (!builtinRaw || (targetLang !== "ko" && targetLang !== "en")) return mine;
+    const from = (line) => squeeze(line.split(" = ")[0]);
+    const taken = new Set(mine.map(from));
+    const extra = glossaryLinesFor(parseGlossary(builtinRaw), text, Infinity).filter(
+      (line) => HANGUL.test(line.split(" = ")[1]) === (targetLang === "ko") && !taken.has(from(line)),
+    );
+    return [...mine, ...extra].slice(0, limit);
   }
 
   const api = {
@@ -243,6 +268,7 @@
     assemble,
     parseGlossary,
     glossaryLinesFor,
+    translationGlossary,
   };
   root.DT = Object.assign(root.DT || {}, { text: api });
   if (typeof module !== "undefined" && module.exports) module.exports = api;

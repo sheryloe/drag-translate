@@ -58,6 +58,7 @@
     localTimeout: 120, // 내 PC 번역 서버의 답을 기다리는 시간(초)
     localParallel: 1, // 긴 글을 나눠 번역할 때 한꺼번에 보내는 조각 수(Ollama 기본 설정은 1~4개를 함께 처리)
     glossary: "", // 용어집 — 한 줄에 「원어 = 번역어」. 길어질 수 있어 동기화 저장소가 아니라 이 PC 저장소에 둔다
+    builtinGlossary: true, // 기본 업무 용어집(builtin-glossary.js)도 한↔영 번역에 쓴다
   });
 
   /** 사람이 적은 주소를 「http://이름:포트」 꼴로 다듬는다. 내 PC 주소가 아니면 null. */
@@ -107,6 +108,7 @@
     if (Number.isInteger(value.localTimeout) && value.localTimeout >= 10 && value.localTimeout <= 600) out.localTimeout = value.localTimeout;
     if (Number.isInteger(value.localParallel) && value.localParallel >= 1 && value.localParallel <= 4) out.localParallel = value.localParallel;
     if (typeof value.glossary === "string") out.glossary = value.glossary.slice(0, GLOSSARY_MAX);
+    if (typeof value.builtinGlossary === "boolean") out.builtinGlossary = value.builtinGlossary;
     return out;
   }
 
